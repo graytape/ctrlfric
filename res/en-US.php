@@ -228,5 +228,5 @@ return ['Dashboard'=>'Dashboard',
     'Chart line smoothing' => 'Chart line smoothing',
     'Straight' => 'Straight',
     'Smooth' => 'Smooth',
-    'Changes line curvature without changing your data.' => 'Changes line curvature without changing your data.',
+    'Capital' => 'Capital',
 ];

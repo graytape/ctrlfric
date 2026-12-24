@@ -229,5 +229,5 @@ return [
     'Chart line smoothing' => 'Glättung der Diagrammlinien',
     'Straight' => 'Gerade',
     'Smooth' => 'Glatt',
-    'Changes line curvature without changing your data.' => 'Ändert die Linienkrümmung, ohne die Daten zu verändern.',
+    'Capital' => 'Das Kapital',
 ];

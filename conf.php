@@ -123,7 +123,7 @@ function scriptJson($value): string {
 }
 function printDisplayConfig(): void {
     global $language, $currency_display, $chart_tension;
-    echo '<script>window.displayConfig = '.scriptJson(['language'=>$language,'currency'=>$_SESSION['currency'],'currencyDisplay'=>$currency_display,'chartTension'=>$chart_tension,'symbols'=>currencySymbols()]).';</script><script src="res/formatting.js?v=1.6.0"></script>';
+    echo '<script>window.displayConfig = '.scriptJson(['language'=>$language,'currency'=>$_SESSION['currency'],'currencyDisplay'=>$currency_display,'chartTension'=>$chart_tension,'symbols'=>currencySymbols()]).';</script><script src="res/formatting.js?v=1.6.1"></script>';
 }
 function t($key) {
     global $translations;

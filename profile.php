@@ -270,11 +270,11 @@ if ($is_admin) {
 <head>
     <?php printDisplayConfig(); ?>
     <meta charset="UTF-8">
-    <script src="res/theme.js?v=1.6.0"></script>
+    <script src="res/theme.js?v=1.6.1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo t('Preferences'); ?></title>
-    <link rel="icon" href="res/favicon.svg?v=1.6.0" sizes="any" type="image/svg+xml">
-    <link rel="stylesheet" href="res/style.css?v=1.6.0">
+    <link rel="icon" href="res/favicon.svg?v=1.6.1" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="res/style.css?v=1.6.1">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
 
 </head>
@@ -326,14 +326,17 @@ if ($is_admin) {
                 </div>
                 <p class="form-hint"><?= t('Days 29–31 use the last day in shorter months. Periods are labeled by their starting month.'); ?></p>
                 <div class="display-preferences">
-                    <label for="currency-display"><?= t('Currency notation'); ?></label>
-                    <select id="currency-display" name="currency_display">
-                        <option value="symbol" <?= $currency_display==='symbol'?'selected':''; ?>><?= t('Symbols'); ?> (€, $, £)</option>
-                        <option value="code" <?= $currency_display==='code'?'selected':''; ?>><?= t('Codes'); ?> (EUR, USD, GBP)</option>
-                    </select>
-                    <label for="chart-tension"><?= t('Chart line smoothing'); ?></label>
-                    <div class="chart-smoothing"><span><?= t('Straight'); ?></span><input id="chart-tension" name="chart_tension" type="range" min="0" max="1" step="0.05" value="<?= $chart_tension; ?>" oninput="this.nextElementSibling.value=Math.round(this.value*100)+'%'" aria-describedby="smoothing-hint"><output for="chart-tension"><?= (int)round($chart_tension*100); ?>%</output><span><?= t('Smooth'); ?></span></div>
-                    <p id="smoothing-hint" class="form-hint"><?= t('Changes line curvature without changing your data.'); ?></p>
+                    <div class="display-preference-row">
+                        <label for="currency-display"><?= t('Currency notation'); ?></label>
+                        <select id="currency-display" name="currency_display">
+                            <option value="symbol" <?= $currency_display==='symbol'?'selected':''; ?>><?= t('Symbols'); ?></option>
+                            <option value="code" <?= $currency_display==='code'?'selected':''; ?>><?= t('Codes'); ?></option>
+                        </select>
+                    </div>
+                    <div class="display-preference-row">
+                        <label for="chart-tension"><?= t('Chart line smoothing'); ?></label>
+                        <div class="chart-smoothing"><span><?= t('Straight'); ?></span><input id="chart-tension" name="chart_tension" type="range" min="0" max="1" step="0.05" value="<?= $chart_tension; ?>" oninput="this.nextElementSibling.value=Math.round(this.value*100)+'%'"><output for="chart-tension"><?= (int)round($chart_tension*100); ?>%</output><span><?= t('Smooth'); ?></span></div>
+                    </div>
                 </div>
                 <div class="net-preference">
                     <label class="check-label"><input type="checkbox" name="net_category_expenses" <?= !empty($user_settings['net_category_expenses']) ? 'checked' : ''; ?>> <?= t('Net expenses by category'); ?></label>
@@ -376,7 +379,7 @@ if ($is_admin) {
                 <div class="currency-actions"><button type="submit" name="currency_action" value="save"><?= t('Save currencies'); ?></button><button type="submit" name="currency_action" value="refresh" formnovalidate><?= t('Update latest exchange rates'); ?></button></div>
             </form>
         </section>
-        <script src="res/currencies.js?v=1.6.0" defer></script>
+        <script src="res/currencies.js?v=1.6.1" defer></script>
         <!-- Categories Management Section -->
         <section id="categories" class="profile-section preference-panel">
             <h2><?php echo t('Manage Categories'); ?></h2>

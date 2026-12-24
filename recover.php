@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     }
 }
 ?>
-<!doctype html><html lang="<?= htmlspecialchars($language); ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title><?= t('Reset Password'); ?></title><script src="res/theme.js?v=1.6.0"></script><link rel="icon" href="res/favicon.svg"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="res/style.css?v=1.6.0"></head><body><main class="small-form"><h1><?= t('Reset Password'); ?></h1>
+<!doctype html><html lang="<?= htmlspecialchars($language); ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title><?= t('Reset Password'); ?></title><script src="res/theme.js?v=1.6.1"></script><link rel="icon" href="res/favicon.svg"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="res/style.css?v=1.6.1"></head><body><main class="small-form"><h1><?= t('Reset Password'); ?></h1>
 <?php if ($message): ?><p class="success"><?= htmlspecialchars($message); ?></p><?php endif; ?>
 <?php if ($error): ?><p class="error"><?= htmlspecialchars($error); ?></p><?php endif; ?>
 <?php if (!$message): ?><form method="post"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['recovery_csrf']); ?>">

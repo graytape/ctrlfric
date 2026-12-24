@@ -1,0 +1,12 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const source = fs.readFileSync(require('node:path').join(__dirname,'../res/script.js'),'utf8').split('// Inline editing')[0];
+const context = vm.createContext({}); vm.runInContext(source,context);
+const rates = {EUR:{EUR:1,USD:.96},USD:{EUR:1.04,USD:1}};
+const convert = (...args) => context.convertEntryAmount(...args,rates);
+assert.equal(convert(100,'USD','',null,'EUR'),96);
+assert.equal(convert(100,'USD','.8','EUR','EUR'),80);
+assert.equal(convert(100,'EUR','.96','USD','USD'),96);
+assert.ok(Math.abs(convert(100,'USD','.7','EUR','USD')-72.8)<1e-9);
+console.log('PASS specific rate, general fallback, direction and changed profile currency');

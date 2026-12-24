@@ -229,5 +229,5 @@ return [
     'Chart line smoothing' => 'Curvatura de las líneas de los gráficos',
     'Straight' => 'Rectas',
     'Smooth' => 'Curvas',
-    'Changes line curvature without changing your data.' => 'Cambia la curvatura de las líneas sin modificar los datos.',
+    'Capital' => 'El capital',
 ];

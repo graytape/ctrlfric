@@ -3,6 +3,7 @@ if (function_exists('mb_internal_encoding')) mb_internal_encoding('UTF-8');
 header('Content-Type: text/html; charset=UTF-8');
 require_once __DIR__.'/conf.php';
 require_once __DIR__.'/lib/entry-filters.php';
+require_once __DIR__.'/lib/capital.php';
 $_SESSION['entries_csrf'] ??= bin2hex(random_bytes(24));
 
 
@@ -10,6 +11,8 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: index.php');
     exit;
 }
+
+$capital_history = capitalHistory($conn, (int)$_SESSION['user_id'], date('Y-m-d'));
 
 // Fetch filter dates | default = this month
 $filter_start_date = budgetPeriod(date('Y-m-d'), $month_start_day)[0];
@@ -350,10 +353,10 @@ fillMissingLabels($Incomes_bycat_chartData);
 <head>
     <?php printDisplayConfig(); ?>
     <meta charset="UTF-8">
-    <script src="res/theme.js?v=1.6.0"></script>
+    <script src="res/theme.js?v=1.6.1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="res/style.css?v=1.6.0">
-    <link rel="icon" href="res/favicon.svg?v=1.6.0" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="res/style.css?v=1.6.1">
+    <link rel="icon" href="res/favicon.svg?v=1.6.1" sizes="any" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
     <link rel="stylesheet" href="res/vendor/select2.min.css"><script src="res/vendor/jquery.min.js"></script><script src="res/vendor/select2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -697,6 +700,11 @@ fillMissingLabels($Incomes_bycat_chartData);
 
 
 
+    <section class="capital-section" aria-labelledby="capital-title">
+        <h2 id="capital-title" class="chart-title"><?= t('Capital'); ?></h2>
+        <div class="capital-chart"><canvas id="capitalChart" aria-label="<?= t('Capital'); ?>" role="img"></canvas></div>
+    </section>
+
     <script>
 
         // toggle micro/macro categories chart
@@ -715,10 +723,36 @@ fillMissingLabels($Incomes_bycat_chartData);
 
         document.addEventListener('DOMContentLoaded', function() {
             Chart.defaults.elements.line.tension = displayConfig.chartTension;
+            Chart.defaults.scales.linear.ticks.precision = 0;
             Chart.defaults.plugins.tooltip.callbacks.label = context => {
                 const amount = typeof context.parsed === 'number' ? context.parsed : context.parsed[context.chart.options.indexAxis === 'y' ? 'x' : 'y'];
                 return (context.dataset.label ? context.dataset.label + ': ' : '') + formatMoney(amount);
             };
+            new Chart(document.getElementById('capitalChart'), {
+                type: 'line',
+                data: {
+                    labels: <?= scriptJson($capital_history['labels']); ?>,
+                    datasets: [{
+                        label: <?= scriptJson(t('Capital')); ?>,
+                        data: <?= scriptJson($capital_history['values']); ?>,
+                        fill: {target: 'origin', above: 'rgba(58, 126, 180, .2)', below: 'rgba(186, 77, 87, .2)'},
+                        borderColor: '#4d91c6', borderWidth: 2,
+                        tension: displayConfig.chartTension,
+                        pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 12
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: {mode: 'index', intersect: false},
+                    plugins: {legend: {display: false}, datalabels: {display: false}},
+                    scales: {
+                        x: {grid: {display: false}, ticks: {maxTicksLimit: 18, maxRotation: 0, callback: function(value) {
+                            return new Date(this.getLabelForValue(value)+'-01T12:00:00').toLocaleDateString(displayConfig.language, {month:'short',year:'2-digit'});
+                        }}},
+                        y: {ticks: {precision: 0, callback: value => formatAxisMoney(value)}}
+                    }
+                }
+            });
             const savingsCtx = document.getElementById('savingsChart').getContext('2d');
             const expensesDonutCtx = document.getElementById('expensesDonutChart').getContext('2d');
             const incomesCtx = document.getElementById('incomesChart').getContext('2d');
@@ -780,7 +814,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                             }
                         },
                         y: {
-                            beginAtZero: true, ticks: {callback: value => formatMoney(value)}
+                            beginAtZero: true, ticks: {callback: value => formatAxisMoney(value)}
                         }
                     }
                 }
@@ -799,7 +833,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                 },
                 options: {
                     indexAxis: 'y',
-                    scales: {x: {ticks: {callback: value => formatMoney(value)}}},
+                    scales: {x: {ticks: {callback: value => formatAxisMoney(value)}}},
                     plugins: {
                         legend: {
                             display: false // labels always visible (?)
@@ -830,7 +864,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                 },
                 options: {
                     indexAxis: 'y',
-                    scales: {x: {ticks: {callback: value => formatMoney(value)}}},
+                    scales: {x: {ticks: {callback: value => formatAxisMoney(value)}}},
                     plugins: {
                         legend: {
                             display: false // labels always visible (?)
@@ -897,7 +931,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                 },
                 options: {
                     indexAxis: 'y',
-                    scales: {x: {ticks: {callback: value => formatMoney(value)}}},
+                    scales: {x: {ticks: {callback: value => formatAxisMoney(value)}}},
                     plugins: {
                         legend: {
                             display: false // labels always visible (?)
@@ -987,7 +1021,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                             },
                             ticks: {
                                 callback: function(value) {
-                                    return formatMoney(value);
+                                    return formatAxisMoney(value);
                                 }
                             }
                         }
@@ -1061,7 +1095,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                             },
                             ticks: {
                                 callback: function(value) {
-                                    return formatMoney(value);
+                                    return formatAxisMoney(value);
                                 }
                             }
                         }
@@ -1108,7 +1142,7 @@ fillMissingLabels($Incomes_bycat_chartData);
         var entriesCsrf = <?= scriptJson($_SESSION['entries_csrf']); ?>;
         var main_currency   = "<?= $_SESSION['currency']; ?>";
     </script>
-    <script src="res/script.js?v=1.6.0"></script><script src="res/dashboard-tools.js?v=1.6.0"></script>
+    <script src="res/script.js?v=1.6.1"></script><script src="res/dashboard-tools.js?v=1.6.1"></script>
 
 <?php printFooter(); ?>
 </body>

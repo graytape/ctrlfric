@@ -131,5 +131,5 @@ $translations=array_merge($translations,[
     'Chart line smoothing' => 'Curvatura delle linee dei grafici',
     'Straight' => 'Rette',
     'Smooth' => 'Curve',
-    'Changes line curvature without changing your data.' => 'Modifica la curvatura delle linee senza cambiare i dati.',
+    'Capital' => 'Il capitale',
 ]);
