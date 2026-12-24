@@ -38,7 +38,7 @@ if (!defined('CF_MIGRATION_PAGE')) {
     if ($ready) {
         $cols = array_column($conn->query('SHOW COLUMNS FROM cf_entries')->fetch_all(MYSQLI_ASSOC), 'Field');
         $settingsCols = array_column($conn->query('SHOW COLUMNS FROM cf_user_settings')->fetch_all(MYSQLI_ASSOC), 'Field');
-        $ready = !array_diff(['exchange_rate','rate_currency','exchange_rate_date'], $cols) && !array_diff(['currency_preferences','category_tag_filter','hover_entry_actions','category_budgets','net_category_expenses','month_start_day'], $settingsCols);
+        $ready = !array_diff(['exchange_rate','rate_currency','exchange_rate_date'], $cols) && !array_diff(['display_preferences','currency_preferences','category_tag_filter','hover_entry_actions','category_budgets','net_category_expenses','month_start_day'], $settingsCols);
     }
     if (!$ready) { header('Location: migrate.php'); exit; }
 }

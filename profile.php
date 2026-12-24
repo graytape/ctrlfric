@@ -81,17 +81,22 @@ if (isset($_POST['save_preferences'])) {
     $day = filter_var($_POST['month_start_day'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 31]]);
     $newLanguage = requestString($_POST,'language');
     $newCurrency = requestString($_POST,'currency');
+    $newDisplay = requestString($_POST, 'currency_display', $currency_display);
+    $rawTension = requestString($_POST, 'chart_tension', (string)$chart_tension);
+    $newTension = is_numeric($rawTension) ? (float)$rawTension : -1;
+    $validDisplay = in_array($newDisplay, ['symbol','code'], true) && is_finite($newTension) && $newTension >= 0 && $newTension <= 1;
+    $displayJson = json_encode(['currency_display'=>$newDisplay,'chart_tension'=>$newTension]);
     $tagFilter = isset($_POST['category_tag_filter']) ? 1 : 0;
     $hoverActions = isset($_POST['hover_entry_actions']) ? 1 : 0;
     $net = isset($_POST['net_category_expenses']) ? 1 : 0;
-    if ($day === false || !in_array($newLanguage, array_keys(supportedLanguages()), true) || !isset($exchange_rates[$newCurrency])) {
+    if (!$validDisplay || $day === false || !in_array($newLanguage, array_keys(supportedLanguages()), true) || !isset($exchange_rates[$newCurrency])) {
         $error_message = t('Please check your preferences.');
     } else {
         $conn->begin_transaction();
         try {
         translateDefaultCategories($conn,(int)$_SESSION['user_id'],$user_settings,$newLanguage);
-        $stmt = $conn->prepare('UPDATE cf_user_settings SET language = ?, currency = ?, month_start_day = ?, net_category_expenses = ?, category_tag_filter = ?, hover_entry_actions = ? WHERE user_id = ?');
-        $stmt->bind_param('ssiiiii', $newLanguage, $newCurrency, $day, $net, $tagFilter, $hoverActions, $_SESSION['user_id']);
+        $stmt = $conn->prepare('UPDATE cf_user_settings SET language = ?, currency = ?, month_start_day = ?, net_category_expenses = ?, category_tag_filter = ?, hover_entry_actions = ?, display_preferences = ? WHERE user_id = ?');
+        $stmt->bind_param('ssiiiisi', $newLanguage, $newCurrency, $day, $net, $tagFilter, $hoverActions, $displayJson, $_SESSION['user_id']);
         $stmt->execute();
         $conn->commit();
         $_SESSION['profile_saved'] = 'Preferences saved';
@@ -263,12 +268,13 @@ if ($is_admin) {
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($language); ?>">
 <head>
+    <?php printDisplayConfig(); ?>
     <meta charset="UTF-8">
-    <script src="res/theme.js?v=1.5.3"></script>
+    <script src="res/theme.js?v=1.6.0"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo t('Preferences'); ?></title>
-    <link rel="icon" href="res/favicon.svg?v=1.5.3" sizes="any" type="image/svg+xml">
-    <link rel="stylesheet" href="res/style.css?v=1.5.3">
+    <link rel="icon" href="res/favicon.svg?v=1.6.0" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="res/style.css?v=1.6.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
 
 </head>
@@ -309,7 +315,7 @@ if ($is_admin) {
                         <label for="currency"><?= t('Currency'); ?></label>
                         <select id="currency" name="currency">
                             <?php foreach ($currencies as $currency): ?>
-                            <option value="<?= $currency['code']; ?>" <?= $_SESSION['currency'] === $currency['code'] ? 'selected' : ''; ?>><?= $currency['code']; ?></option>
+                            <option value="<?= $currency['code']; ?>" <?= $_SESSION['currency'] === $currency['code'] ? 'selected' : ''; ?>><?= htmlspecialchars(currencyLabel($currency['code'])); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -319,6 +325,16 @@ if ($is_admin) {
                     </div>
                 </div>
                 <p class="form-hint"><?= t('Days 29–31 use the last day in shorter months. Periods are labeled by their starting month.'); ?></p>
+                <div class="display-preferences">
+                    <label for="currency-display"><?= t('Currency notation'); ?></label>
+                    <select id="currency-display" name="currency_display">
+                        <option value="symbol" <?= $currency_display==='symbol'?'selected':''; ?>><?= t('Symbols'); ?> (€, $, £)</option>
+                        <option value="code" <?= $currency_display==='code'?'selected':''; ?>><?= t('Codes'); ?> (EUR, USD, GBP)</option>
+                    </select>
+                    <label for="chart-tension"><?= t('Chart line smoothing'); ?></label>
+                    <div class="chart-smoothing"><span><?= t('Straight'); ?></span><input id="chart-tension" name="chart_tension" type="range" min="0" max="1" step="0.05" value="<?= $chart_tension; ?>" oninput="this.nextElementSibling.value=Math.round(this.value*100)+'%'" aria-describedby="smoothing-hint"><output for="chart-tension"><?= (int)round($chart_tension*100); ?>%</output><span><?= t('Smooth'); ?></span></div>
+                    <p id="smoothing-hint" class="form-hint"><?= t('Changes line curvature without changing your data.'); ?></p>
+                </div>
                 <div class="net-preference">
                     <label class="check-label"><input type="checkbox" name="net_category_expenses" <?= !empty($user_settings['net_category_expenses']) ? 'checked' : ''; ?>> <?= t('Net expenses by category'); ?></label>
                     <p class="form-hint"><?= t('Subtract income in the same category from expense charts. Minimum zero; income and balances stay unchanged.'); ?></p>
@@ -340,10 +356,10 @@ if ($is_admin) {
                 <div class="currency-list">
                 <?php foreach ($currency_catalog as $code=>$meta): $isBase=$code===$_SESSION['currency']; $enabled=in_array($code,$currency_preferences['enabled'],true); ?>
                     <div class="currency-setting-row" data-currency="<?= $code; ?>" <?= $enabled?'':'hidden'; ?>>
-                        <div class="currency-name"><strong><?= $code; ?></strong> <span data-currency-name="<?= $code; ?>"><?= htmlspecialchars($meta['name']); ?></span></div>
+                        <div class="currency-name"><strong><?= htmlspecialchars(currencyLabel($code)); ?></strong> <span data-currency-name="<?= $code; ?>"><?= htmlspecialchars($meta['name']); ?></span></div>
                         <?php if ($isBase): ?><small><?= t('Account reference currency'); ?></small>
                         <?php else: ?>
-                        <div class="currency-default"><label for="rate-<?= $code; ?>">1 <?= $code; ?> =</label><input id="rate-<?= $code; ?>" name="currency_rates[<?= $code; ?>]" type="number" step="any" min="0.0000000001" max="9999999999" value="<?= htmlspecialchars(displayCurrencyRate($currency_preferences['rates'][$code] ?? '')); ?>" <?= $currency_preferences['auto']||!$enabled?'disabled':''; ?>><span><?= htmlspecialchars($_SESSION['currency']); ?></span>
+                        <div class="currency-default"><label for="rate-<?= $code; ?>">1 <?= htmlspecialchars(currencyLabel($code)); ?> =</label><input id="rate-<?= $code; ?>" name="currency_rates[<?= $code; ?>]" type="number" step="any" min="0.0000000001" max="9999999999" value="<?= htmlspecialchars(displayCurrencyRate($currency_preferences['rates'][$code] ?? '')); ?>" <?= $currency_preferences['auto']||!$enabled?'disabled':''; ?>><span><?= htmlspecialchars(currencyLabel($_SESSION['currency'])); ?></span>
                         <?php if (isset($currency_preferences['dates'][$code])): ?><small><?= t('Rate date'); ?>: <?= htmlspecialchars($currency_preferences['dates'][$code]); ?></small><?php endif; ?></div>
                         <?php endif; ?>
                     </div>
@@ -353,21 +369,21 @@ if ($is_admin) {
                     <summary><?= t('Manage currencies'); ?></summary>
                     <div class="currency-choices">
                     <?php foreach($currency_catalog as $code=>$meta): $isBase=$code===$_SESSION['currency']; ?>
-                        <label class="currency-enable"><input type="checkbox" name="enabled_currencies[]" value="<?= $code; ?>" <?= in_array($code,$currency_preferences['enabled'],true)?'checked':''; ?> <?= $isBase?'disabled':''; ?>><strong><?= $code; ?></strong> <span data-currency-name="<?= $code; ?>"><?= htmlspecialchars($meta['name']); ?></span></label>
+                        <label class="currency-enable"><input type="checkbox" name="enabled_currencies[]" value="<?= $code; ?>" <?= in_array($code,$currency_preferences['enabled'],true)?'checked':''; ?> <?= $isBase?'disabled':''; ?>><strong><?= htmlspecialchars(currencyLabel($code)); ?></strong> <span data-currency-name="<?= $code; ?>"><?= htmlspecialchars($meta['name']); ?></span></label>
                     <?php endforeach; ?>
                     </div>
                 </details>
                 <div class="currency-actions"><button type="submit" name="currency_action" value="save"><?= t('Save currencies'); ?></button><button type="submit" name="currency_action" value="refresh" formnovalidate><?= t('Update latest exchange rates'); ?></button></div>
             </form>
         </section>
-        <script src="res/currencies.js?v=1.5.3" defer></script>
+        <script src="res/currencies.js?v=1.6.0" defer></script>
         <!-- Categories Management Section -->
         <section id="categories" class="profile-section preference-panel">
             <h2><?php echo t('Manage Categories'); ?></h2>
             <form method="POST" class="form-group" id="categoriesForm">
                     <div>
                         <label><?php echo t('Categories'); ?>:</label>
-                        <p class="form-hint category-hint"><?= t('Monthly limit beside each name. Zero = inactive. Drag the handle to reorder.'); ?> (<?= htmlspecialchars($_SESSION['currency']); ?>)</p>
+                        <p class="form-hint category-hint"><?= t('Monthly limit beside each name. Zero = inactive. Drag the handle to reorder.'); ?> (<?= htmlspecialchars(currencyLabel($_SESSION['currency'])); ?>)</p>
                         <ul id="categoriesList">
                             <?php 
                             $user_categories = $categories;
@@ -377,7 +393,7 @@ if ($is_admin) {
                                     <button type="button" class="category-drag" aria-label="<?= t('Reorder'); ?>" title="<?= t('Reorder'); ?>">⠿</button>
                                     <div class="category-input-pair">
                                         <input type="text" class="profile-category-input" name="categories[]" aria-label="<?= t('Category'); ?>" value="<?= htmlspecialchars($category); ?>">
-                                        <input type="number" class="category-limit-input" name="category_limits[]" min="0" max="999999999999.99" step="0.01" aria-label="<?= t('Monthly spending limit'); ?>" title="<?= t('Monthly spending limit'); ?> (<?= htmlspecialchars($_SESSION['currency']); ?>)" value="<?= htmlspecialchars((string)($category_budgets[$category] ?? 0)); ?>">
+                                        <input type="number" class="category-limit-input" name="category_limits[]" min="0" max="999999999999.99" step="0.01" aria-label="<?= t('Monthly spending limit'); ?>" title="<?= t('Monthly spending limit'); ?> (<?= htmlspecialchars(currencyLabel($_SESSION['currency'])); ?>)" value="<?= htmlspecialchars((string)($category_budgets[$category] ?? 0)); ?>">
                                     </div>
                                     <button type="button" class="remove-category" aria-label="<?= t('Delete'); ?>">×</button>
                                 </li>

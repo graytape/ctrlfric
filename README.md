@@ -31,6 +31,7 @@ Back up your database, replace the application files while keeping `db.conf.php`
 
 ### Changelog
 
+- **1.6.0**: Currency notation and chart smoothing preferences; compact quick editing and right-aligned date shortcuts
 - **1.5.3**: English source comments, migration page and concise README
 - **1.5.2**: Compact search aligned with the date filters
 - **1.5.1**: Checkboxes before dates and full-width advanced filters

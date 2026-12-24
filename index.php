@@ -75,12 +75,13 @@ if (!isset($_SESSION['user_id'])) {
     <!DOCTYPE html>
     <html lang="<?= htmlspecialchars($language); ?>">
     <head>
+    <?php printDisplayConfig(); ?>
         <meta charset="UTF-8">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
-    <script src="res/theme.js?v=1.5.3"></script>
+    <script src="res/theme.js?v=1.6.0"></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="res/favicon.svg?v=1.5.3" sizes="any" type="image/svg+xml">
-        <link rel="stylesheet" href="res/style.css?v=1.5.3">
+    <link rel="icon" href="res/favicon.svg?v=1.6.0" sizes="any" type="image/svg+xml">
+        <link rel="stylesheet" href="res/style.css?v=1.6.0">
         <title><?= t('Login'); ?></title>
     </head>
     <body>
@@ -159,12 +160,13 @@ $goalStatuses = categoryBudgetStatuses($conn, (int)$_SESSION['user_id'], $goalDa
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($language); ?>">
 <head>
+    <?php printDisplayConfig(); ?>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
-    <script src="res/theme.js?v=1.5.3"></script>
+    <script src="res/theme.js?v=1.6.0"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="res/favicon.svg?v=1.5.3" sizes="any" type="image/svg+xml">
-    <link rel="stylesheet" href="res/style.css?v=1.5.3">
+    <link rel="icon" href="res/favicon.svg?v=1.6.0" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="res/style.css?v=1.6.0">
     <title><?= t('Add Transaction'); ?></title>
 </head>
 <body class="<?= $is_income_form ? 'starry' : 'munch'; ?>">
@@ -227,7 +229,7 @@ $goalStatuses = categoryBudgetStatuses($conn, (int)$_SESSION['user_id'], $goalDa
                 <select name="currency" required>
                     <?php foreach ($currencies as $currency): ?>
                         <option value="<?= $currency['code']; ?>" <?= $currency['code']==($_POST['currency'] ?? $_SESSION['currency'])?"selected":"" ?> >
-                            <?= $currency['code']; ?></option>
+                            <?= htmlspecialchars(currencyLabel($currency['code'])); ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -239,7 +241,7 @@ $goalStatuses = categoryBudgetStatuses($conn, (int)$_SESSION['user_id'], $goalDa
             <small id="entry-rate-description"></small>
         </div>
         <script>window.entryRateConfig = <?= scriptJson(['currency'=>$_SESSION['currency'], 'language'=>$language, 'rates'=>$exrate,'auto'=>$currency_preferences['auto'],'loading'=>t('Loading exchange rate…'),'failure'=>t('Rates unavailable. Please try again.'),'published'=>t('Rate date')]); ?>;</script>
-        <script src="res/entry-rate.js?v=1.5.3" defer></script>
+        <script src="res/entry-rate.js?v=1.6.0" defer></script>
         <label for="source"><?= t('Source'); ?>:</label>
         <input type="text" name="source" value="<?= htmlspecialchars($_POST['source'] ?? ''); ?>">
 

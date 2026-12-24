@@ -1,13 +1,21 @@
 <?php
+require_once __DIR__ . "/display.php";
 class BasicCurrencyFormatter {
     private string $language;
-    public function __construct(string $language='en-US') {$this->language=$language;}
+    private string $display;
+    public function __construct(string $language='en-US', string $display='code') {$this->language=$language;$this->display=$display;}
     public function format($amount): string {
+        if (class_exists('NumberFormatter')) {
+            $formatter = new NumberFormatter($this->language, NumberFormatter::DECIMAL);
+            $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 2);
+            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 2);
+            return $formatter->format((float)$amount);
+        }
         $decimal=$this->language==='en-US' ? '.' : ',';
         $group=$this->language==='en-US' ? ',' : ($this->language==='fr-FR' ? "\u{202F}" : '.');
         return number_format((float)$amount,2,$decimal,$group);
     }
-    public function formatCurrency($amount,$currency): string {return $this->format($amount).' '.$currency;}
+    public function formatCurrency($amount,$currency): string {return $this->format($amount).' '.currencyLabel($currency,$this->display);}
 }
 
 function monthAnchor(DateTimeImmutable $month, int $day): DateTimeImmutable {

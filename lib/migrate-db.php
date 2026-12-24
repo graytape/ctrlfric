@@ -30,6 +30,7 @@ foreach (['exchange_rate_date'=>'DATE NULL', 'exchange_rate'=>'DECIMAL(20,10) NU
 $columns = array_column($conn->query('SHOW COLUMNS FROM cf_user_settings')->fetch_all(MYSQLI_ASSOC), 'Field');
 foreach ([
     'currency_preferences' => 'LONGTEXT NULL',
+    'display_preferences' => 'LONGTEXT NULL',
     'category_tag_filter' => 'TINYINT(1) NOT NULL DEFAULT 0',
     'hover_entry_actions' => 'TINYINT(1) NOT NULL DEFAULT 0',
     'category_budgets' => 'LONGTEXT NULL',

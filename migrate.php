@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $tables = array_column($conn->query('SHOW TABLES')->fetch_all(MYSQLI_NUM), 0);
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ctrl-Fric Migration</title><link rel="stylesheet" href="res/style.css?v=1.5.3"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ctrl-Fric Migration</title><link rel="stylesheet" href="res/style.css?v=1.6.0"></head><body>
 <main class="small-form migration-card"><h1>Database Migration</h1><p>Back up your database before proceeding. Existing data is preserved; tables are renamed with the prefix <code>cf_</code>.</p>
 <?php if ($message): ?><p class="success"><?= htmlspecialchars($message); ?></p><a href="index.php">Open Ctrl-Fric</a><?php else: ?>
 <?php if ($error): ?><p class="error"><?= htmlspecialchars($error); ?></p><?php endif; ?>

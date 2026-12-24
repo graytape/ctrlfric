@@ -222,5 +222,12 @@ return [
 'Select between 1 and 1000 entries.'=>'Wähle 1 bis 1000 Buchungen aus.',
 'Invalid selection.'=>'Ungültige Auswahl.',
 'Invalid amount range.'=>'Ungültiger Betragsbereich.',
-'No results found'=>'Keine Ergebnisse'
+'No results found'=>'Keine Ergebnisse',
+    'Currency notation' => 'Währungsdarstellung',
+    'Symbols' => 'Symbole',
+    'Codes' => 'Codes',
+    'Chart line smoothing' => 'Glättung der Diagrammlinien',
+    'Straight' => 'Gerade',
+    'Smooth' => 'Glatt',
+    'Changes line curvature without changing your data.' => 'Ändert die Linienkrümmung, ohne die Daten zu verändern.',
 ];

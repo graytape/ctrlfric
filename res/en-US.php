@@ -221,5 +221,12 @@ return ['Dashboard'=>'Dashboard',
 'Select between 1 and 1000 entries.'=>'Select between 1 and 1000 entries.',
 'Invalid selection.'=>'Invalid selection.',
 'Invalid amount range.'=>'Invalid amount range.',
-'No results found'=>'No results found'
+'No results found'=>'No results found',
+    'Currency notation' => 'Currency notation',
+    'Symbols' => 'Symbols',
+    'Codes' => 'Codes',
+    'Chart line smoothing' => 'Chart line smoothing',
+    'Straight' => 'Straight',
+    'Smooth' => 'Smooth',
+    'Changes line curvature without changing your data.' => 'Changes line curvature without changing your data.',
 ];

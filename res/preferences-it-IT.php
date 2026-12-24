@@ -125,4 +125,11 @@ $translations=array_merge($translations,[
 'Delete this user?'=>'Eliminare questo utente?',
 'Account created successfully'=>'Account creato correttamente',
 'Invalid email or password.'=>'Email o password non corretti.',
+    'Currency notation' => 'Notazione delle valute',
+    'Symbols' => 'Simboli',
+    'Codes' => 'Codici',
+    'Chart line smoothing' => 'Curvatura delle linee dei grafici',
+    'Straight' => 'Rette',
+    'Smooth' => 'Curve',
+    'Changes line curvature without changing your data.' => 'Modifica la curvatura delle linee senza cambiare i dati.',
 ]);

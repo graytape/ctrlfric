@@ -251,7 +251,7 @@ foreach ($topCategories as $index => $category) {
         'data'            => $categoryData,
         'borderColor'     => $colors[$index % count($colors)],
         'backgroundColor' => 'transparent',
-        'tension'         => 0.4,
+        'tension'         => $chart_tension,
         'borderWidth'     => 2
     ];
 }
@@ -332,7 +332,7 @@ foreach ($topCategories as $index => $category) {
         'data'            => $categoryData,
         'borderColor'     => $colors[$index % count($colors)],
         'backgroundColor' => 'transparent',
-        'tension'         => 0.4,
+        'tension'         => $chart_tension,
         'borderWidth'     => 2
     ];
 }
@@ -348,11 +348,12 @@ fillMissingLabels($Incomes_bycat_chartData);
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($language); ?>">
 <head>
+    <?php printDisplayConfig(); ?>
     <meta charset="UTF-8">
-    <script src="res/theme.js?v=1.5.3"></script>
+    <script src="res/theme.js?v=1.6.0"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="res/style.css?v=1.5.3">
-    <link rel="icon" href="res/favicon.svg?v=1.5.3" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="res/style.css?v=1.6.0">
+    <link rel="icon" href="res/favicon.svg?v=1.6.0" sizes="any" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
     <link rel="stylesheet" href="res/vendor/select2.min.css"><script src="res/vendor/jquery.min.js"></script><script src="res/vendor/select2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -410,11 +411,11 @@ fillMissingLabels($Incomes_bycat_chartData);
                     <div id="advanced-search" hidden>
                         <div class="date-presets"><?php foreach(['last-month'=>'Last month','week'=>'1 week','month'=>'1 month','six-months'=>'6 months','year'=>'1 year'] as $key=>$label): ?><button type="button" data-period="<?= $key; ?>"><?= t($label); ?></button><?php endforeach; ?></div>
                         <div class="advanced-grid">
-                        <?php foreach(['category'=>'Category','macrocategory'=>'Macrocategory','currency'=>'Currency'] as $key=>$label): ?><label><?= t($label); ?><select form="transaction-search" class="advanced-select" name="<?= $key; ?>"><option value=""><?= t('All'); ?></option><?php foreach($filterOptions[$key] as $value): ?><option value="<?= htmlspecialchars($value); ?>" <?= $entry_filters[$key]===$value?'selected':''; ?>><?= htmlspecialchars($value); ?></option><?php endforeach; ?></select></label><?php endforeach; ?>
+                        <?php foreach(['category'=>'Category','macrocategory'=>'Macrocategory','currency'=>'Currency'] as $key=>$label): ?><label><?= t($label); ?><select form="transaction-search" class="advanced-select" name="<?= $key; ?>"><option value=""><?= t('All'); ?></option><?php foreach($filterOptions[$key] as $value): ?><option value="<?= htmlspecialchars($value); ?>" <?= $entry_filters[$key]===$value?'selected':''; ?>><?= htmlspecialchars($key==='currency' ? currencyLabel($value) : $value); ?></option><?php endforeach; ?></select></label><?php endforeach; ?>
                         <label><?= t('Type'); ?><select form="transaction-search" name="type"><option value=""><?= t('All'); ?></option><option value="Expense" <?= $entry_filters['type']==='Expense'?'selected':''; ?>><?= t('Expense'); ?></option><option value="Income" <?= $entry_filters['type']==='Income'?'selected':''; ?>><?= t('Income'); ?></option></select></label>
                         <label><?= t('Amount greater than'); ?><input form="transaction-search" name="amount_min" type="number" step="any" min="0" value="<?= htmlspecialchars($entry_filters['amount_min']); ?>"></label>
                         <label><?= t('Amount less than'); ?><input form="transaction-search" name="amount_max" type="number" step="any" min="0" value="<?= htmlspecialchars($entry_filters['amount_max']); ?>"></label>
-                        <label><?= t('Compare amounts in'); ?><select form="transaction-search" name="amount_mode"><option value="account"><?= htmlspecialchars($_SESSION['currency']); ?></option><option value="original" <?= $entry_filters['amount_mode']==='original'?'selected':''; ?>><?= t('Original currency'); ?></option></select></label>
+                        <label><?= t('Compare amounts in'); ?><select form="transaction-search" name="amount_mode"><option value="account"><?= htmlspecialchars(currencyLabel($_SESSION['currency'])); ?></option><option value="original" <?= $entry_filters['amount_mode']==='original'?'selected':''; ?>><?= t('Original currency'); ?></option></select></label>
                         <label><?= t('Source'); ?><input form="transaction-search" name="source" value="<?= htmlspecialchars($entry_filters['source']); ?>"></label>
                         <label><?= t('Sort'); ?><select form="transaction-search" name="sort"><?php foreach([''=>'Newest first','oldest'=>'Oldest first','amount_desc'=>'Largest amount first','amount_asc'=>'Smallest amount first'] as $value=>$label): ?><option value="<?= $value; ?>" <?= $entry_filters['sort']===$value?'selected':''; ?>><?= t($label); ?></option><?php endforeach; ?></select></label>
                         </div>
@@ -481,7 +482,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                                             <select class="edit-value hidden currency">
                                                 <?php foreach ($currency_catalog as $currency): ?>
                                                     <option value="<?= $currency['code']; ?>" <?= $entry['currency']==$currency['code']?"selected":""; ?> >
-                                                        <?= $currency['code']; ?></option>
+                                                        <?= htmlspecialchars(currencyLabel($currency['code'])); ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                     </td>
@@ -494,7 +495,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                                             <select class="edit-value hidden currency">
                                                 <?php foreach ($currency_catalog as $currency): ?>
                                                     <option value="<?= $currency['code']; ?>" <?= $entry['currency']==$currency['code']?"selected":""; ?> >
-                                                        <?= $currency['code']; ?></option>
+                                                        <?= htmlspecialchars(currencyLabel($currency['code'])); ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                     </td><td></td>
@@ -588,7 +589,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Spese</td>
+                            <td><?= t('Expenses'); ?></td>
                             <?php foreach ($monthly_summary as $summary): ?>
                                 <td class="negative">
                                     <?= $number_formatter->formatCurrency($summary['expenses'], $_SESSION['currency']); ?>
@@ -596,7 +597,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                             <?php endforeach; ?>
                         </tr>
                         <tr>
-                            <td>Entrate</td>
+                            <td><?= t('Incomes'); ?></td>
                             <?php foreach ($monthly_summary as $summary): ?>
                                 <td class="positive">
                                     <?= $number_formatter->formatCurrency($summary['income'], $_SESSION['currency']); ?>
@@ -640,7 +641,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Spese</td>
+                            <td><?= t('Expenses'); ?></td>
                             <?php foreach ($yearly_summary as $summary): ?>
                                 <td class="negative">
                                     <?= $number_formatter->formatCurrency($summary['expenses'], $_SESSION['currency']); ?>
@@ -648,7 +649,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                             <?php endforeach; ?>
                         </tr>
                         <tr>
-                            <td>Entrate</td>
+                            <td><?= t('Incomes'); ?></td>
                             <?php foreach ($yearly_summary as $summary): ?>
                                 <td class="positive">
                                     <?= $number_formatter->formatCurrency($summary['income'], $_SESSION['currency']); ?>
@@ -713,6 +714,11 @@ fillMissingLabels($Incomes_bycat_chartData);
 
 
         document.addEventListener('DOMContentLoaded', function() {
+            Chart.defaults.elements.line.tension = displayConfig.chartTension;
+            Chart.defaults.plugins.tooltip.callbacks.label = context => {
+                const amount = typeof context.parsed === 'number' ? context.parsed : context.parsed[context.chart.options.indexAxis === 'y' ? 'x' : 'y'];
+                return (context.dataset.label ? context.dataset.label + ': ' : '') + formatMoney(amount);
+            };
             const savingsCtx = document.getElementById('savingsChart').getContext('2d');
             const expensesDonutCtx = document.getElementById('expensesDonutChart').getContext('2d');
             const incomesCtx = document.getElementById('incomesChart').getContext('2d');
@@ -765,8 +771,8 @@ fillMissingLabels($Incomes_bycat_chartData);
                                 maxTicksLimit: 12,
                                 callback: function(value, index, values) {
                                     // Show only MM/YYYY
-                                    const date = new Date(this.getLabelForValue(value));
-                                    return date.toLocaleDateString('it-IT', { 
+                                    const date = new Date(this.getLabelForValue(value) + '-01T12:00:00');
+                                    return date.toLocaleDateString(displayConfig.language, { 
                                         month: 'short', 
                                         year: '2-digit'
                                     });
@@ -774,7 +780,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                             }
                         },
                         y: {
-                            beginAtZero: true
+                            beginAtZero: true, ticks: {callback: value => formatMoney(value)}
                         }
                     }
                 }
@@ -793,13 +799,14 @@ fillMissingLabels($Incomes_bycat_chartData);
                 },
                 options: {
                     indexAxis: 'y',
+                    scales: {x: {ticks: {callback: value => formatMoney(value)}}},
                     plugins: {
                         legend: {
                             display: false // labels always visible (?)
                         },
                         datalabels: {
                             formatter: (value, context) => {
-                                return eval(value).toLocaleString();
+                                return formatMoney(value);
                             },
                             color: '#fff',
                             font: {
@@ -823,13 +830,14 @@ fillMissingLabels($Incomes_bycat_chartData);
                 },
                 options: {
                     indexAxis: 'y',
+                    scales: {x: {ticks: {callback: value => formatMoney(value)}}},
                     plugins: {
                         legend: {
                             display: false // labels always visible (?)
                         },
                         datalabels: {
                             formatter: (value, context) => {
-                                return eval(value).toLocaleString();
+                                return formatMoney(value);
                             },
                             color: '#fff',
                             font: {
@@ -889,13 +897,14 @@ fillMissingLabels($Incomes_bycat_chartData);
                 },
                 options: {
                     indexAxis: 'y',
+                    scales: {x: {ticks: {callback: value => formatMoney(value)}}},
                     plugins: {
                         legend: {
                             display: false // labels always visible (?)
                         },
                         datalabels: {
                             formatter: (value, context) => {
-                                return eval(value).toLocaleString();
+                                return formatMoney(value);
                             },
                             color: '#fff',
                             font: {
@@ -962,8 +971,8 @@ fillMissingLabels($Incomes_bycat_chartData);
                                 maxTicksLimit: 12,
                                 callback: function(value, index, values) {
                                     // Show only MM/YYYY
-                                    const date = new Date(this.getLabelForValue(value));
-                                    return date.toLocaleDateString('it-IT', { 
+                                    const date = new Date(this.getLabelForValue(value) + '-01T12:00:00');
+                                    return date.toLocaleDateString(displayConfig.language, { 
                                         month: 'short', 
                                         year: '2-digit'
                                     });
@@ -974,14 +983,11 @@ fillMissingLabels($Incomes_bycat_chartData);
                             display: true,
                             title: {
                                 display: true,
-                                text: 'Entrate (€)'
+                                text: <?= scriptJson(t('Incomes')); ?> + ' (' + currencyLabel(displayConfig.currency) + ')'
                             },
                             ticks: {
                                 callback: function(value) {
-                                    return value.toLocaleString('it-IT', { 
-                                        style: 'currency', 
-                                        currency: 'EUR' 
-                                    });
+                                    return formatMoney(value);
                                 }
                             }
                         }
@@ -1004,10 +1010,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                                     if (label) {
                                         label += ': ';
                                     }
-                                    label += new Intl.NumberFormat('it-IT', {
-                                        style: 'currency',
-                                        currency: 'EUR'
-                                    }).format(context.parsed.y);
+                                    label += formatMoney(context.parsed.y);
                                     return label;
                                 }
                             }
@@ -1042,8 +1045,8 @@ fillMissingLabels($Incomes_bycat_chartData);
                                 maxTicksLimit: 15,
                                 callback: function(value, index, values) {
                                     // Show only MM/YYYY
-                                    const date = new Date(this.getLabelForValue(value));
-                                    return date.toLocaleDateString('it-IT', { 
+                                    const date = new Date(this.getLabelForValue(value) + '-01T12:00:00');
+                                    return date.toLocaleDateString(displayConfig.language, { 
                                         month: 'short', 
                                         year: '2-digit'
                                     });
@@ -1054,14 +1057,11 @@ fillMissingLabels($Incomes_bycat_chartData);
                             display: true,
                             title: {
                                 display: true,
-                                text: 'Entrate (€)'
+                                text: <?= scriptJson(t('Expenses')); ?> + ' (' + currencyLabel(displayConfig.currency) + ')'
                             },
                             ticks: {
                                 callback: function(value) {
-                                    return value.toLocaleString('it-IT', { 
-                                        style: 'currency', 
-                                        currency: 'EUR' 
-                                    });
+                                    return formatMoney(value);
                                 }
                             }
                         }
@@ -1084,10 +1084,7 @@ fillMissingLabels($Incomes_bycat_chartData);
                                     if (label) {
                                         label += ': ';
                                     }
-                                    label += new Intl.NumberFormat('it-IT', {
-                                        style: 'currency',
-                                        currency: 'EUR'
-                                    }).format(context.parsed.y);
+                                    label += formatMoney(context.parsed.y);
                                     return label;
                                 }
                             }
@@ -1111,7 +1108,7 @@ fillMissingLabels($Incomes_bycat_chartData);
         var entriesCsrf = <?= scriptJson($_SESSION['entries_csrf']); ?>;
         var main_currency   = "<?= $_SESSION['currency']; ?>";
     </script>
-    <script src="res/script.js?v=1.5.3"></script><script src="res/dashboard-tools.js?v=1.5.3"></script>
+    <script src="res/script.js?v=1.6.0"></script><script src="res/dashboard-tools.js?v=1.6.0"></script>
 
 <?php printFooter(); ?>
 </body>

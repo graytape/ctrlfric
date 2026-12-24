@@ -222,5 +222,12 @@ return [
 'Select between 1 and 1000 entries.'=>'Selecciona de 1 a 1000 movimientos.',
 'Invalid selection.'=>'Selección no válida.',
 'Invalid amount range.'=>'Intervalo de importes no válido.',
-'No results found'=>'Sin resultados'
+'No results found'=>'Sin resultados',
+    'Currency notation' => 'Notación de monedas',
+    'Symbols' => 'Símbolos',
+    'Codes' => 'Códigos',
+    'Chart line smoothing' => 'Curvatura de las líneas de los gráficos',
+    'Straight' => 'Rectas',
+    'Smooth' => 'Curvas',
+    'Changes line curvature without changing your data.' => 'Cambia la curvatura de las líneas sin modificar los datos.',
 ];

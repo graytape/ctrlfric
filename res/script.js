@@ -4,20 +4,28 @@ function convertEntryAmount(amount, currency, rate, rateCurrency, target, rates)
 }
 
 // Inline editing
+function compactRate(value) {
+    const number = Number(value);
+    if (value === '' || value == null || !Number.isFinite(number)) return '';
+    return number > 0 && number < 0.0005 ? number.toExponential(2) : number.toFixed(3);
+}
 function enableEditing(row) {
     row.classList.add('editing');
     if (!row.querySelector('.specific-rate')) {
         const cell = row.querySelector('.amount').parentElement;
         const wrapper = document.createElement('div'); wrapper.className = 'edit-value entry-rate-edit';
+        const amountRow = document.createElement('div'); amountRow.className = 'edit-value entry-amount-edit';
+        amountRow.append(row.querySelector('.amount'), row.querySelector('.currency')); cell.append(amountRow);
         const input = document.createElement('input');
-        Object.assign(input, {type:'number',step:'any',min:'0.0000000001',max:'9999999999',className:'specific-rate',value:row.dataset.exchangeRate || '',placeholder:t['Optional'] || 'Optional'});
+        Object.assign(input, {type:'number',step:'any',min:'0.0000000001',max:'9999999999',className:'specific-rate',value:compactRate(row.dataset.exchangeRate || ''),placeholder:t['Optional'] || 'Optional'});
         input.setAttribute('aria-label',t['Exchange rate'] || 'Exchange rate');
         const target = document.createElement('select'); target.className = 'rate-currency';
-        Object.keys(exchange_rates).forEach(code => {const option = new Option(code,code); option.selected = code === (row.dataset.rateCurrency || main_currency); target.add(option);});
+        Object.keys(exchange_rates).forEach(code => {const option = new Option(currencyLabel(code),code); option.selected = code === (row.dataset.rateCurrency || main_currency); target.add(option);});
         const hint = document.createElement('small');
-        const update = () => {hint.textContent = `1 ${row.querySelector('.currency').value} = ${input.value || (exchange_rates[target.value][row.querySelector('.currency').value])} ${target.value}`;};
+        const update = () => {hint.textContent = `1 ${currencyLabel(row.querySelector('.currency').value)} = ${compactRate(input.value || exchange_rates[target.value][row.querySelector('.currency').value])} ${currencyLabel(target.value)}`;};
         wrapper.append(input,target,hint); cell.append(wrapper);
-        input.addEventListener('input',update); target.addEventListener('change',update); row.querySelector('.currency').addEventListener('change',update); update();
+        input.addEventListener('input',()=>{input.dataset.changed='1';update();});
+        input.addEventListener('blur',()=>{if(input.value!=='' && Number(input.value)>0)input.value=compactRate(input.value);update();}); target.addEventListener('change',update); row.querySelector('.currency').addEventListener('change',update); update();
     }
 
     row.querySelectorAll('.display-value').forEach(el => el.classList.add('hidden'));
@@ -43,7 +51,9 @@ function saveChanges(row) {
     const macrocategory = row.querySelector('.macrocategory').value;
     const source        = row.querySelector('.source').value;
     const note          = row.querySelector('.note').value;
-    const exchange_rate = row.querySelector('.specific-rate').value;
+    // Preserve historical precision when the displayed rate was left untouched.
+    const rateInput = row.querySelector('.specific-rate');
+    const exchange_rate = rateInput.dataset.changed === '1' ? rateInput.value : (row.dataset.exchangeRate || '');
     const rate_currency = row.querySelector('.rate-currency').value;
 
     fetch('get_data.php', {
@@ -161,11 +171,11 @@ function calculateTotalForTable() {
     const totalExpensesDiv = document.getElementById('total-expenses');
     
     if (totalIncomesDiv) {
-        totalIncomesDiv.textContent = `${totalIncome.toLocaleString(language, {style:"currency", currency:main_currency})}`;
+        totalIncomesDiv.textContent = formatMoney(totalIncome, main_currency);
         totalIncomesDiv.classList.add('positive');
     }
     if (totalExpensesDiv) {
-        totalExpensesDiv.textContent = `${totalExpense.toLocaleString(language, {style:"currency", currency:main_currency})}`;
+        totalExpensesDiv.textContent = formatMoney(totalExpense, main_currency);
         totalExpensesDiv.classList.add('negative');
     }
 }
@@ -221,14 +231,14 @@ document.addEventListener('DOMContentLoaded',()=>{
         row.dataset.type = entry.type;
 
         entry.amount_val = entry.amount;
-        entry.amount = Number(entry.amount).toLocaleString();
+        entry.amount = escapeHtml(formatMoney(entry.amount, entry.currency));
 
 
         var selectCurrency = `<select class="edit-value hidden currency">`;
         for (const key in currencies) {
             if (currencies.hasOwnProperty(key)) {
                 const currency = currencies[key];
-                selectCurrency += `<option value="`+currency.code+`" `+(entry.currency==currency.code?`selected`:``)+`>`+currency.code+`</option>`;
+                selectCurrency += `<option value="`+currency.code+`" `+(entry.currency==currency.code?`selected`:``)+`>`+escapeHtml(currencyLabel(currency.code))+`</option>`;
             }
         }
         selectCurrency += `</select>`;

@@ -553,3 +553,26 @@ body.starry {background-image:url('starry-night.svg');background-repeat:repeat;}
 }
 .dashboard-controls {width:max-content;max-width:100%;justify-self:end;}
 @media(max-width:800px) {.dashboard-controls {width:100%;}}
+
+/* Compact quick editing, consistent with the shortest existing fields. */
+.transactions .dash.table tr.editing input:not([type=checkbox]),
+.transactions .dash.table tr.editing select {
+    box-sizing:border-box;height:28px;min-height:28px;max-height:28px;
+    padding:3px 5px;margin:2px 0;font:inherit;line-height:20px;
+    width:100%;min-width:0;max-width:100%;border-radius:4px;
+}
+.transactions .dash.table tr.editing td {padding:4px 6px;vertical-align:top;}
+.transactions .dash.table tr.editing td.income-amount,
+.transactions .dash.table tr.editing td.expense-amount {min-width:128px;}
+.transactions .dash.table tr.editing .entry-amount-edit,
+.transactions .dash.table tr.editing .entry-rate-edit {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 4px;padding:0;margin:0;border:0;min-width:0;}
+.transactions .dash.table tr.editing .entry-rate-edit small {grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;}
+.transactions .dash.table tr.editing .entry-rate-edit input,
+.transactions .dash.table tr.editing .entry-rate-edit select {width:100%;max-width:110px;display:block;}
+.transactions .dash.table tr.editing .entry-rate-edit small {font-size:.68rem;line-height:1.4;white-space:nowrap;}
+.date-presets {justify-content:flex-end;}
+.display-preferences {margin:16px 0;}
+.display-preferences>select {width:auto;max-width:100%;}
+.chart-smoothing {display:flex;align-items:center;gap:8px;max-width:370px;font-size:.8rem;}
+.chart-smoothing input[type=range] {width:150px;min-width:50px;flex:1;margin:0;padding:0;}
+.chart-smoothing output {min-width:3em;text-align:right;font-variant-numeric:tabular-nums;}

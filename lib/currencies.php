@@ -1,8 +1,9 @@
 <?php
+require_once __DIR__ . '/display.php';
 function currencyCatalog(): array {
     $names = ['EUR'=>'Euro','USD'=>'US dollar','GBP'=>'Pound sterling','ILS'=>'Israeli shekel','CHF'=>'Swiss franc','CAD'=>'Canadian dollar','AUD'=>'Australian dollar','JPY'=>'Japanese yen','CNY'=>'Chinese yuan','HKD'=>'Hong Kong dollar','SGD'=>'Singapore dollar','NZD'=>'New Zealand dollar','SEK'=>'Swedish krona','NOK'=>'Norwegian krone','DKK'=>'Danish krone','PLN'=>'Polish zloty','CZK'=>'Czech koruna','HUF'=>'Hungarian forint','RON'=>'Romanian leu','INR'=>'Indian rupee','BRL'=>'Brazilian real','MXN'=>'Mexican peso','ZAR'=>'South African rand','KRW'=>'South Korean won','TRY'=>'Turkish lira','AED'=>'UAE dirham','SAR'=>'Saudi riyal','THB'=>'Thai baht','PHP'=>'Philippine peso','IDR'=>'Indonesian rupiah','MYR'=>'Malaysian ringgit','TWD'=>'Taiwan dollar'];
     $out = [];
-    foreach ($names as $code=>$name) $out[$code] = ['code'=>$code,'name'=>$name,'symbol'=>$code];
+    foreach ($names as $code=>$name) $out[$code] = ['code'=>$code,'name'=>$name,'symbol'=>currencySymbols()[$code] ?? $code];
     return $out;
 }
 function currencyPreferences(array $settings, string $base, array $legacy): array {

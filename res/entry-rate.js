@@ -1,10 +1,9 @@
 (() => {
  const config=window.entryRateConfig, currency=document.querySelector('select[name="currency"]'), input=document.getElementById('exchange_rate'), row=document.getElementById('entry-rate-row'), text=document.getElementById('entry-rate-description'), override=document.getElementById('rate-override');
  if(!config||!input||!currency)return;
- const names=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([config.language],{type:'currency'}):null;
  let controller;
  const rounded=rate=>{const n=Number(rate);return n>=.0005?(Math.round((n+Number.EPSILON)*1000)/1000).toFixed(3):String(n);};
- const describe=(rate,date)=>{text.textContent=`1 ${names?.of(currency.value)||currency.value} = ${Number(rate).toLocaleString(config.language,{minimumFractionDigits:Number(rate)>=.0005?3:0,maximumFractionDigits:Number(rate)>=.0005?3:10})} ${names?.of(config.currency)||config.currency}`+(date?` · ${config.published}: ${date}`:'');};
+ const describe=(rate,date)=>{text.textContent=`1 ${currencyLabel(currency.value)} = ${Number(rate).toLocaleString(config.language,{minimumFractionDigits:Number(rate)>=.0005?3:0,maximumFractionDigits:Number(rate)>=.0005?3:10})} ${currencyLabel(config.currency)}`+(date?` · ${config.published}: ${date}`:'');};
  async function update(reset=false){
   controller?.abort();row.hidden=currency.value===config.currency;input.disabled=row.hidden;
   if(row.hidden){input.value='';return;}

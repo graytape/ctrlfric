@@ -79,8 +79,10 @@ foreach ($currency_catalog as $targetCode=>$unused) {
         if (!isset($exchange_rates[$targetCode][$sourceCode]) && is_numeric($sourceRate) && $sourceRate>0) $exchange_rates[$targetCode][$sourceCode]=$sourceRate/$targetRate;
     }
 }
-$number_formatter = class_exists('NumberFormatter')
-    ? new NumberFormatter($language, NumberFormatter::CURRENCY) : new BasicCurrencyFormatter($language);
+$display_preferences = displayPreferences($user_settings);
+$currency_display = $display_preferences['currency_display'];
+$chart_tension = $display_preferences['chart_tension'];
+$number_formatter = new BasicCurrencyFormatter($language, $currency_display);
 $month_start_day = max(1, min(31, (int)($user_settings['month_start_day'] ?? 1)));
 
 function generateCurrencyCases() {
@@ -118,6 +120,10 @@ function formatDate($date, $format = 0) {
 
 function scriptJson($value): string {
     return json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+function printDisplayConfig(): void {
+    global $language, $currency_display, $chart_tension;
+    echo '<script>window.displayConfig = '.scriptJson(['language'=>$language,'currency'=>$_SESSION['currency'],'currencyDisplay'=>$currency_display,'chartTension'=>$chart_tension,'symbols'=>currencySymbols()]).';</script><script src="res/formatting.js?v=1.6.0"></script>';
 }
 function t($key) {
     global $translations;

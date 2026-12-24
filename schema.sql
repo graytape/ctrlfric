@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS cf_user_settings (
  exchange_rate DECIMAL(20,10) NULL,
  rate_currency CHAR(3) NULL,
  currency_preferences LONGTEXT NULL,
+ display_preferences LONGTEXT NULL,
  category_tag_filter TINYINT(1) NOT NULL DEFAULT 0,
  hover_entry_actions TINYINT(1) NOT NULL DEFAULT 0,
  category_budgets LONGTEXT NULL,
